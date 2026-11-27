@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import './HalftoneReveal.css';
 
@@ -392,7 +392,7 @@ const HalftoneReveal = ({
   const containerRef = useRef(null);
   const canvasRef = useRef(null);
   const wakeRef = useRef(null);
-  const settings = {
+  const settings = useMemo(() => ({
     fit,
     mode: MODES[mode] ?? 0,
     shape: SHAPES[shape] ?? 0,
@@ -414,14 +414,21 @@ const HalftoneReveal = ({
     wander,
     clickBurst,
     intro
-  };
+  }), [
+    fit, mode, shape, cellSize, angle, dotScale, inkColor, accentColor,
+    paperColor, contrast, brightness, invert, roughness, misregistration,
+    revealRadius, softness, linger, reverse, wander, clickBurst, intro
+  ]);
   const settingsRef = useRef(settings);
-  settingsRef.current = settings;
+  useEffect(() => {
+    settingsRef.current = settings;
+  }, [settings]);
 
   const [fallback, setFallback] = useState(false);
   useEffect(() => {
     const container = containerRef.current;
     const canvas = canvasRef.current;
+    const enableFallback = () => queueMicrotask(() => setFallback(true));
     const gl = canvas?.getContext('webgl2', {
       alpha: false,
       antialias: false,
@@ -429,11 +436,11 @@ const HalftoneReveal = ({
       stencil: false,
       preserveDrawingBuffer: false
     });
-    if (!container || !canvas || !gl) { setFallback(true); return undefined; }
+    if (!container || !canvas || !gl) { enableFallback(); return undefined; }
 
     const maskProgram = link(gl, MASK);
     const viewProgram = link(gl, VIEW);
-    if (!maskProgram || !viewProgram) { setFallback(true); return undefined; }
+    if (!maskProgram || !viewProgram) { enableFallback(); return undefined; }
     const maskUniforms = locate(gl, maskProgram, [
       'uPrevious',
       'uTexture',

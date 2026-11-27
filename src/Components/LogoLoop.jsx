@@ -684,7 +684,9 @@ const createEngine = (root, track, config, setLayout) => {
         st.velocity = 0;
         try {
           root.setPointerCapture(e.pointerId);
-        } catch {}
+        } catch {
+          // Pointer capture may be unsupported or may have already been released.
+        }
         root.setAttribute('data-dragging', '');
       }
       const next = d.offset - (along - d.anchor) * d.scale;
@@ -706,7 +708,9 @@ const createEngine = (root, track, config, setLayout) => {
     root.removeAttribute('data-dragging');
     try {
       root.releasePointerCapture(e.pointerId);
-    } catch {}
+    } catch {
+      // Pointer capture may be unsupported or may have already been released.
+    }
     const cfg = config.current;
     const now = performance.now();
     st.suppressUntil = now + 400;

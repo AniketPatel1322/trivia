@@ -346,8 +346,9 @@ const FlexCarousel = ({
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return undefined;
+    const enableFallback = () => queueMicrotask(() => setFallback(true));
 
-    if (!document.createElement("canvas").getContext("webgl2")) { setFallback(true); return undefined; }
+    if (!document.createElement("canvas").getContext("webgl2")) { enableFallback(); return undefined; }
     const renderer = new Renderer({
       dpr: Math.min(window.devicePixelRatio || 1, 2),
       alpha: true,
@@ -357,7 +358,7 @@ const FlexCarousel = ({
     });
     const gl = renderer.gl;
     if (!renderer.isWebgl2) {
-      setFallback(true);
+      enableFallback();
       gl.getExtension('WEBGL_lose_context')?.loseContext();
       return undefined;
     }

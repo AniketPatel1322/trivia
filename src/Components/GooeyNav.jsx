@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
@@ -248,11 +248,13 @@ const GooeyNav = ({
   const fallbackRef = useRef(null);
   const engineRef = useRef(null);
   const indexRef = useRef(current);
-  indexRef.current = current;
+  useEffect(() => {
+    indexRef.current = current;
+  }, [current]);
   const palette = theme === 'light' ? 'light' : 'dark';
   const pillColor = color || PILLS[palette].color;
   const pillRgb = parse(pillColor);
-  const settings = {
+  const settings = useMemo(() => ({
     animationTime,
     particleCount,
     timeVariance,
@@ -264,9 +266,11 @@ const GooeyNav = ({
     tints: colors.map(parse),
     hoverRgb: parse(PILLS[palette].hover),
     shadow: PILLS[palette].shadow
-  };
+  }), [animationTime, particleCount, timeVariance, spread, gooeyness, wobble, hoverEffect, pillRgb, colors, palette]);
   const settingsRef = useRef(settings);
-  settingsRef.current = settings;
+  useEffect(() => {
+    settingsRef.current = settings;
+  }, [settings]);
 
   const select = index => {
     if (index === current) return;

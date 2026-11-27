@@ -57,7 +57,6 @@ export default function FlipCard({
   const [dragging, setDragging] = useState(false);
   const shown = controlled ? flipped : inner;
   const shownRef = useRef(shown);
-  shownRef.current = shown;
   const rootRef = useRef(null);
   const grip = useRef(null);
   const spin = useRef(null);
@@ -80,6 +79,10 @@ export default function FlipCard({
   const shade = useTransform(facing, f => 0.1 + 0.9 * f * f);
   const gxPct = useMotionTemplate`${gx}%`;
   const gyPct = useMotionTemplate`${gy}%`;
+
+  useEffect(() => {
+    shownRef.current = shown;
+  }, [shown]);
 
   const settle = (to, velocity, instant) => {
     spin.current?.stop();
@@ -122,7 +125,9 @@ export default function FlipCard({
     if (disabled || e.button !== 0 || grip.current) return;
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
-    } catch {}
+    } catch {
+      // Pointer capture may be unsupported or may have already been released.
+    }
     spin.current?.stop();
     grip.current = {
       id: e.pointerId,
@@ -171,7 +176,9 @@ export default function FlipCard({
     grip.current = null;
     try {
       if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
-    } catch {}
+    } catch {
+      // Pointer capture may be unsupported or may have already been released.
+    }
     setDragging(false);
     if (e.pointerType === 'touch' || !rootRef.current?.matches(':hover')) rest();
     if (!g.moved) {
